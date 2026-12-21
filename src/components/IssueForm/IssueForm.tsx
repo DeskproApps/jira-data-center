@@ -1,8 +1,8 @@
-import { FC, useState } from "react";
+import { FC, useRef, useState } from "react";
 import { size, isPlainObject, isString } from "lodash";
 import { useNavigate } from "react-router-dom";
 import { IntlProvider } from "react-intl";
-import { Formik, FormikHelpers } from "formik";
+import { Formik, FormikHelpers, FormikProps } from "formik";
 import {
     Input,
     Label,
@@ -42,6 +42,7 @@ export const IssueForm: FC<IssueFormProps> = ({
     loading = false,
 }: IssueFormProps) => {
     const [currentValues, setCurrentValues] = useState(values);
+    const formik = useRef<FormikProps<IssueFormData>>(null);
     const navigate = useNavigate();
     const { context } = useDeskproLatestAppContext<TicketData, Settings>();
     const {
@@ -62,12 +63,16 @@ export const IssueForm: FC<IssueFormProps> = ({
     }
 
     const submit = (values: IssueFormData, helpers: FormikHelpers<IssueFormData>) => {
-        return onSubmit(values, helpers, customFields)
+        // Jira rejects any write that sets reporter unless the user has Modify Reporter
+        const { reporterUserId, ...rest } = values;
+        const unchanged = reporterUserId === formik.current?.initialValues.reporterUserId;
+        return onSubmit(unchanged ? rest : values, helpers, customFields)
     };
 
     return (
         <IntlProvider locale="en">
             <Formik
+                innerRef={formik}
                 initialValues={getInitValues(values, context)}
                 onSubmit={submit}
                 validationSchema={schema}
