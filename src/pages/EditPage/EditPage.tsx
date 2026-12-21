@@ -55,7 +55,11 @@ const EditPage: FC = () => {
         setLoading(true);
         setApiErrors({});
 
-        updateIssue(client, issueKey, data, meta)
+        // Jira rejects any write that sets reporter unless the user has Modify Reporter
+        const { reporterUserId, ...rest } = data;
+        const changes = reporterUserId === values.reporterUserId ? rest : data;
+
+        updateIssue(client, issueKey, changes, meta)
             .then(() => setEntityService(client, ticketId, issueKey, issue))
             .then(() => navigate(`/view/${issueKey}`))
             .catch((error) => {

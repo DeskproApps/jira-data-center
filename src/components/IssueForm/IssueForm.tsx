@@ -193,7 +193,7 @@ export const IssueForm: FC<IssueFormProps> = ({
                               <div className="create-form-field">
                                   <FormikField<string> name="reporterUserId">
                                       {([field, , helpers], { id, error }) => (
-                                          <Label htmlFor={id} label="Reporter" error={error} required>
+                                          <Label htmlFor={id} label="Reporter" error={error}>
                                               <UserSelect id={id} helpers={helpers} value={field.value} />
                                           </Label>
                                       )}
