@@ -10,7 +10,7 @@ const schema = Yup.object().shape({
   issueTypeId: Yup.string().required(),
   summary: Yup.string().min(1).max(255).required(),
   description: Yup.string().min(1).max(100000).required(),
-  reporterUserId: Yup.string().required(),
+  reporterUserId: Yup.string(),
 });
 
 const getInitValues = (values?: IssueFormData, context?: Maybe<TicketContext>) => {
